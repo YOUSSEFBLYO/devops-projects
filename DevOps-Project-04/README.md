@@ -117,3 +117,29 @@ To fulfill some of these factors, one can also use the `AWS Beanstalk` service t
 
 
 ![](https://imgur.com/ZdiaMeo.gif)
+
+---
+
+## Mes améliorations et apprentissages
+
+| Avant (tutoriel) | Après | Pourquoi |
+|---|---|---|
+| `python:3.9` (~1 Go) | `python:3.12-slim` (~180 Mo) | version maintenue, image légère, moins de CVE |
+| `django` sans version | `Django==4.2.*` (LTS) | build reproductible |
+| `runserver` | `gunicorn` (2 workers) | serveur de production |
+| conteneur en root | `USER app` | moindre privilège |
+| `SECRET_KEY` en dur | variable d'environnement `DJANGO_SECRET_KEY` | pas de secret dans le code |
+| pas de `.dockerignore` | `.dockerignore` | contexte de build réduit, pas de db.sqlite3 dans l'image |
+| ECS mode EC2 | ECS Fargate (0.25 vCPU / 0.5 Go) | aucun serveur à gérer |
+| ports ouverts à tous | Security Group : port 8000 depuis mon IP/32 | moindre exposition |
+
+### Parcours AWS
+`docker build` → test local → `aws ecr create-repository` (scanOnPush) → `docker login` → `docker tag` + `docker push` → Task definition → Service Fargate (IP publique) → test `/hello/` → suppression.
+
+### Problèmes rencontrés
+| Erreur | Cause | Solution |
+|---|---|---|
+| `The stub received bad data` | token ECR trop long pour le Credential Manager Windows | déclarer le registre dans `auths` de `~/.docker/config.json` |
+| `CIDR block ... is malformed` | IP sans `/32` dans le Security Group | `IP/32`, ou créer le SG en CLI |
+| pile CloudFormation déjà existante | la console ECS déploie via CloudFormation ; l'échec laisse une pile | supprimer la pile puis recréer le service |
+| `504 Gateway Time-out` | ouverture de ma propre IP au lieu de celle de la tâche | utiliser l'IP publique de la tâche |
