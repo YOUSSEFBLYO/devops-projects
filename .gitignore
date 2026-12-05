@@ -1,0 +1,25 @@
+# Builds et fichiers générés
+target/
+__pycache__/
+*.pyc
+*.war
+*.jar
+*.tgz
+node_modules/
+db.sqlite3
+
+# Secrets
+settings.xml
+.env
+*.pem
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Doublons (anciennes versions des projets 01-14)
+DevOps Project-*/
+
+# Configuration locale des outils
+.claude/
+.vscode/
+.idea/
